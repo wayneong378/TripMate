@@ -1,5 +1,4 @@
 
-
 package com.tripmate.tripmate.ui.dashboard
 
 import androidx.compose.foundation.layout.*
@@ -55,6 +54,8 @@ private fun formatMoney(amount: Double): String {
 }
 
 private fun formatDate(day: Long): String {
+    if (day == -1L) return "TBD"
+
     val formatter = SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
     formatter.timeZone = TimeZone.getTimeZone("UTC")
     return formatter.format(Date(day * 86400000L))
@@ -64,7 +65,8 @@ private fun formatDate(day: Long): String {
 fun DashboardScreen(
     trips: List<DashboardTrip>,
     activities: List<DashboardActivity>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    activityDataAvailable: Boolean = true
 ) {
     val today = todayDay()
     val tripIds = trips.map { it.id }.toSet()
@@ -77,7 +79,7 @@ fun DashboardScreen(
         .filter { it.startDay >= today }
         .minByOrNull { it.startDay }
 
-    // Calculate overall budget and estimated spending
+    // Budget calculations
     val totalBudget = trips.sumOf { it.totalBudget }
     val totalSpent = validActivities.sumOf { it.estimatedCost }
     val remainingBudget = totalBudget - totalSpent
@@ -173,6 +175,7 @@ fun DashboardScreen(
                 }
             }
 
+            // Trip and activity totals
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -180,7 +183,11 @@ fun DashboardScreen(
                 ) {
                     SummaryCard(
                         title = "Planned Activities",
-                        value = validActivities.size.toString(),
+                        value = if (activityDataAvailable) {
+                            validActivities.size.toString()
+                        } else {
+                            "—"
+                        },
                         modifier = Modifier.weight(1f)
                     )
 
@@ -193,100 +200,139 @@ fun DashboardScreen(
             }
 
             // Budget summary
-            item {
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+            if (!activityDataAvailable) {
+                item {
+                    ElevatedCard(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "Budget Summary",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-
-                        Text(
-                            text = formatMoney(totalSpent),
-                            style = MaterialTheme.typography.headlineMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (budgetExceeded) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            }
-                        )
-
-                        Text(
-                            text = "Estimated spending of " +
-                                    formatMoney(totalBudget),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-
-                        LinearProgressIndicator(
-                            progress = { budgetProgress },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(8.dp),
-                            color = if (budgetExceeded) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            }
-                        )
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(
-                                text = if (totalBudget > 0) {
-                                    String.format(
-                                        Locale.US,
-                                        "%.0f%% allocated",
-                                        totalSpent / totalBudget * 100
-                                    )
-                                } else {
-                                    "No budget set"
-                                },
-                                style = MaterialTheme.typography.bodySmall
+                                text = "Budget Summary",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
                             )
 
                             Text(
-                                text = if (budgetExceeded) {
-                                    "Over budget"
-                                } else {
-                                    "Within budget"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.Medium,
+                                text = formatMoney(totalBudget),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+
+                            Text(
+                                text = "Total trip budget",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+
+                            HorizontalDivider()
+
+                            Text(
+                                text = "Estimated spending unavailable",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            } else {
+                item {
+                    ElevatedCard(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Text(
+                                text = "Budget Summary",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+
+                            Text(
+                                text = formatMoney(totalSpent),
+                                style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.Bold,
                                 color = if (budgetExceeded) {
                                     MaterialTheme.colorScheme.error
                                 } else {
                                     MaterialTheme.colorScheme.primary
                                 }
                             )
-                        }
 
-                        HorizontalDivider()
+                            Text(
+                                text = "Estimated spending of " +
+                                        formatMoney(totalBudget),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
 
-                        Text(
-                            text = if (budgetExceeded) {
-                                "Over budget by: " +
-                                        formatMoney(-remainingBudget)
-                            } else {
-                                "Remaining: " +
-                                        formatMoney(remainingBudget)
-                            },
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (budgetExceeded) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
+                            LinearProgressIndicator(
+                                progress = { budgetProgress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(8.dp),
+                                color = if (budgetExceeded) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                }
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = if (totalBudget > 0) {
+                                        String.format(
+                                            Locale.US,
+                                            "%.0f%% allocated",
+                                            totalSpent / totalBudget * 100
+                                        )
+                                    } else {
+                                        "No budget set"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+
+                                Text(
+                                    text = if (budgetExceeded) {
+                                        "Over budget"
+                                    } else {
+                                        "Within budget"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = if (budgetExceeded) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    }
+                                )
                             }
-                        )
+
+                            HorizontalDivider()
+
+                            Text(
+                                text = if (budgetExceeded) {
+                                    "Over budget by: " +
+                                            formatMoney(-remainingBudget)
+                                } else {
+                                    "Remaining: " +
+                                            formatMoney(remainingBudget)
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = if (budgetExceeded) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                }
+                            )
+                        }
                     }
                 }
             }
@@ -315,7 +361,10 @@ fun DashboardScreen(
 
             // Trip list with upcoming activities
             items(
-                items = trips.sortedBy { it.startDay },
+                items = trips.sortedBy {
+                    if (it.startDay == -1L) Long.MAX_VALUE
+                    else it.startDay
+                },
                 key = { it.id }
             ) { trip ->
                 val tripActivities = validActivities.filter {
@@ -332,7 +381,8 @@ fun DashboardScreen(
                     activityCount = tripActivities.size,
                     tripSpending = tripActivities.sumOf {
                         it.estimatedCost
-                    }
+                    },
+                    activityDataAvailable = activityDataAvailable
                 )
             }
         }
@@ -372,7 +422,8 @@ private fun TripSummaryCard(
     trip: DashboardTrip,
     nextActivity: DashboardActivity?,
     activityCount: Int,
-    tripSpending: Double
+    tripSpending: Double,
+    activityDataAvailable: Boolean
 ) {
     ElevatedCard(
         modifier = Modifier.fillMaxWidth()
@@ -406,7 +457,13 @@ private fun TripSummaryCard(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            if (nextActivity != null) {
+            if (!activityDataAvailable) {
+                Text(
+                    text = "Activity information unavailable",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else if (nextActivity != null) {
                 Text(
                     text = nextActivity.title,
                     fontWeight = FontWeight.Medium,
@@ -433,14 +490,22 @@ private fun TripSummaryCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "$activityCount activities",
+                    text = if (activityDataAvailable) {
+                        "$activityCount activities"
+                    } else {
+                        "Activities unavailable"
+                    },
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall
                 )
 
                 Text(
-                    text = "${formatMoney(tripSpending)} / " +
-                            formatMoney(trip.totalBudget),
+                    text = if (activityDataAvailable) {
+                        "${formatMoney(tripSpending)} / " +
+                                formatMoney(trip.totalBudget)
+                    } else {
+                        formatMoney(trip.totalBudget)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Medium
                 )
