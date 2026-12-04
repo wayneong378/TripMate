@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
@@ -20,6 +21,7 @@ import com.tripmate.tripmate.viewmodel.TripViewModel
 @Composable
 fun TripListScreen(
     viewModel: TripViewModel,
+    onNavigateBack: () -> Unit,
     onAddTripClick: () -> Unit,
     onTripClick: (Int) -> Unit
 ) {
@@ -30,6 +32,14 @@ fun TripListScreen(
         topBar = {
             TopAppBar(
                 title = { Text("TripMate", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onNavigateBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = "Back to Dashboard"
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                     titleContentColor = MaterialTheme.colorScheme.onPrimaryContainer
