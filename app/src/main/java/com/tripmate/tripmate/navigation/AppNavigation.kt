@@ -123,6 +123,11 @@ fun AppNavigation(
         composable(Screen.TripList.route) {
             TripListScreen(
                 viewModel = tripViewModel,
+                onNavigateBack = {
+                    if (navController.previousBackStackEntry != null) {
+                        navController.popBackStack()
+                    }
+                },
                 onAddTripClick = {
                     navController.navigate(Screen.AddTrip.route)
                 },
