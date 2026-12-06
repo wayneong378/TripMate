@@ -114,7 +114,7 @@ fun TripDetailScreen(
                 if (tripActivities.isEmpty()) {
                     item {
                         Text(
-                            text = "No activities planned yet. Tap '+ Add Activity to This Trip' above!",
+                            text = "No activities planned yet. Tap '+ Add Activity to This Trip' above.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
