@@ -75,7 +75,7 @@ fun ItineraryScreen(
         it.id to it.name
     }
 
-    // Filter activities by trip and date range
+
     val filteredActivities = activities.filter { activity ->
         val matchesTrip =
             selectedTripId == null ||
@@ -209,7 +209,7 @@ fun ItineraryScreen(
                 )
             }
 
-            // Filter controls
+
             item {
                 ElevatedCard(
                     modifier = Modifier.fillMaxWidth()

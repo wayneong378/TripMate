@@ -79,7 +79,7 @@ fun DashboardScreen(
         .filter { it.startDay >= today }
         .minByOrNull { it.startDay }
 
-    // Budget calculations
+
     val totalBudget = trips.sumOf { it.totalBudget }
     val totalSpent = validActivities.sumOf { it.estimatedCost }
     val remainingBudget = totalBudget - totalSpent
@@ -124,7 +124,7 @@ fun DashboardScreen(
                 )
             }
 
-            // Upcoming trip countdown
+
             item {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
@@ -175,7 +175,7 @@ fun DashboardScreen(
                 }
             }
 
-            // Trip and activity totals
+
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -199,7 +199,7 @@ fun DashboardScreen(
                 }
             }
 
-            // Budget summary
+
             if (!activityDataAvailable) {
                 item {
                     ElevatedCard(
@@ -359,7 +359,7 @@ fun DashboardScreen(
                 }
             }
 
-            // Trip list with upcoming activities
+
             items(
                 items = trips.sortedBy {
                     if (it.startDay == -1L) Long.MAX_VALUE
@@ -514,7 +514,7 @@ private fun TripSummaryCard(
     }
 }
 
-// Preview data
+
 @Preview(
     name = "TripMate Dashboard",
     showBackground = true,
